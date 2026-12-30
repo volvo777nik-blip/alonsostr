@@ -3,15 +3,24 @@
 html,body{background:transparent;overflow:hidden;height:100vh}
 body.brand{background:radial-gradient(circle at 15% 10%,#4a1f8f 0,transparent 45%),radial-gradient(circle at 90% 90%,#7a1d68 0,transparent 40%),var(--bg)}
 body:not(.brand) .deco,body:not(.brand) #logo{display:none}
-#wrap{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:24px;padding:110px 30px 30px;height:100vh}
+#wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;padding:20px;height:100vh}
 #wrap.nochat{grid-template-columns:minmax(0,1fr)}
 #wrap.nochat #side{display:none}
-.stage{aspect-ratio:auto;height:100%;position:relative;z-index:1}
-#side{display:flex;flex-direction:column;gap:12px;min-height:0;position:relative;z-index:1}
-#side .chat{flex:1;justify-content:flex-start;overflow:hidden;font-size:22px}
+.stage{aspect-ratio:auto;height:100%;z-index:1}
+#side{display:flex;flex-direction:column;background:#000a;border:3px solid var(--v);border-radius:24px;padding:14px;gap:10px;min-height:0;position:relative;z-index:1}
+#side .chat{flex:1 1 0;justify-content:flex-end;overflow:hidden;font-size:24px}
+#side h2{font-size:22px;margin:0}
+body.brand #side{margin-top:96px}
 #room{flex:.45!important}
-#logo{position:fixed;left:30px;top:14px;height:82px;z-index:1}
+#logo{position:fixed;right:90px;top:20px;height:82px;z-index:1}
+/* прозрачный чат в стиле стекла */
+#side{background:linear-gradient(160deg,#9146ff26,#ff38a414);border:2px solid #ffffff2e;box-shadow:inset 0 1px 0 #ffffff30}
+#side h2{align-self:flex-start;color:#fff;background:linear-gradient(90deg,var(--v),var(--pink));border-radius:99px;padding:5px 18px;font-size:19px}
+#side .chat{gap:10px;-webkit-mask-image:linear-gradient(transparent,#000 70px);mask-image:linear-gradient(transparent,#000 70px)}
+#side .msg{flex-shrink:0;background:#150c2873;border-left:4px solid var(--v);border-radius:6px 16px 16px 6px;padding:8px 14px;line-height:1.35;text-shadow:0 1px 3px #000}
+#side .msg.host{border-left-color:var(--pink)}
+#side .msg b{display:block;font-size:.78em}
 </style>
 <img class="deco flower" src="/static/img/flower.png" alt=""><img class="deco ribbon" src="/static/img/ribbon.png" alt=""><img id="logo" src="/static/img/logo.png" alt="">
-<div id="wrap"><div class="stage" id="stage"></div><div id="side"><div class="chat" id="twitch"></div><div class="chat" id="room"></div></div></div>
+<div id="wrap"><div class="stage" id="stage"></div><div id="side"><h2>Чат Twitch</h2><div class="chat" id="twitch"></div><h2>Чат комнаты</h2><div class="chat" id="room"></div></div></div>
 <script src="/static/core.js"></script><script src="/static/obs.js"></script>

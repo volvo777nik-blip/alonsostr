@@ -2,7 +2,7 @@ const key = location.hash.slice(1) || store.get('key', '') || prompt('Ключ �
 store.set('key', key); history.replaceState(null, '', '/host');
 let room, settings = { layout: 'grid' }, twitchOn = false;
 const status = t => $('#status').textContent = t;
-deviceUI($('#devices'), () => room?.replaceTracks()).catch(e => status('Нет доступа к камере/микрофону: ' + e.name));
+deviceUI($('#devices'), () => { if (room) { room.replaceTracks(); selfState(); } }).catch(e => status('Нет доступа к камере/микрофону: ' + e.name));
 const draw = () => { renderStage($('#stage'), room, settings, room.id);
   document.querySelectorAll('#stage video').forEach(v => v.muted = v.parentElement.dataset.id === room.id); };
 const btn = (text, cls, fn) => { const b = el('button', cls, text); b.onclick = fn; return b; };
@@ -22,19 +22,19 @@ function lists(m) {
     const d = el('div', 'person'), r = el('div', 'row'), s = el('input');
     s.type = 'range'; s.min = 0; s.max = 100; s.value = p.volume;
     s.onchange = () => { s.blur(); room.send({ type: 'volume', id: p.id, value: +s.value }); };
-    r.append(btn(p.muted ? 'Включить микрофон' : 'Заглушить', p.muted ? 'pink' : 'dark', () => room.send({ type: 'mute', id: p.id, value: !p.muted })),
+    r.append(btn(p.forced ? 'Разрешить микрофон' : 'Заглушить', p.forced ? 'pink' : 'dark', () => room.send({ type: 'mute', id: p.id, value: !p.forced })),
       btn('Выгнать', 'pink', () => room.send({ type: 'kick', id: p.id })));
     d.append(el('b', '', p.name), el('label', '', 'Громкость в эфире'), s, r); return d; }) : ['Никого']));
 }
 function selfState() {
   Media.apply();
-  $('#mic').textContent = Media.muted ? 'Мой микрофон выкл' : 'Мой микрофон вкл';
-  $('#cam').textContent = Media.camoff ? 'Моя камера выкл' : 'Моя камера вкл';
-  room?.send({ type: 'self', muted: Media.muted, camoff: Media.camoff });
+  $('#mic').textContent = !Media.has('audio') ? 'Микрофона нет' : Media.muted ? 'Мой микрофон выкл' : 'Мой микрофон вкл';
+  $('#cam').textContent = !Media.has('video') ? 'Камеры нет' : Media.camoff ? 'Моя камера выкл' : 'Моя камера вкл';
+  room?.send(Media.self());
 }
 $('#join').onclick = () => {
-  if (!Media.stream) return status('Сначала разреши камеру и микрофон');
-  $('#join').disabled = true; Media.ctx.resume();
+  if (!Media.stream) return status('Подожди, проверяю устройства');
+  $('#join').disabled = true; Media.ctx?.resume();
   room = new Room('host', { key, name: $('#name').value }, {
     welcome: m => { status('Ты в комнате'); $('#chat').replaceChildren(); m.history.forEach(h => roomLine($('#chat'), h));
       if (!twitchOn) { twitchOn = true; twitchChat(m.channel, $('#twitch')); } selfState(); },

@@ -32,6 +32,7 @@ class Client:
         self.seq, self.id, self.w = seq, secrets.token_hex(6), writer
         self.role, self.name, self.ok = None, "", False
         self.muted, self.camoff, self.volume, self.last_chat = False, False, 100, 0.0
+        self.forced, self.mirror = False, False
 
     def send(self, msg):
         if self.w.is_closing():
@@ -43,7 +44,8 @@ class Client:
 
     def info(self):
         return {"id": self.id, "seq": self.seq, "role": self.role, "name": self.name,
-                "muted": self.muted, "camoff": self.camoff, "volume": self.volume}
+                "muted": self.muted or self.forced, "forced": self.forced,
+                "camoff": self.camoff, "mirror": self.mirror, "volume": self.volume}
 
 
 def frame(data, opcode=1):
@@ -152,8 +154,8 @@ def handle(c, m):
         return
     if t == "self" and c.role != "obs":         # свои кнопки микрофона/камеры
         c.camoff = bool(m.get("camoff"))
-        if not c.muted or c.role == "host":
-            c.muted = bool(m.get("muted"))
+        c.muted = bool(m.get("muted"))          # принудительное выключение хранится отдельно
+        c.mirror = bool(m.get("mirror"))
     elif c.role != "host":
         return
     elif t == "admit" and target and target.role == "guest" and not target.ok:
@@ -163,8 +165,8 @@ def handle(c, m):
     elif t == "kick" and target and target.role == "guest":
         drop(target, "Ведущий отключил тебя от эфира")
     elif t == "mute" and target and target.role == "guest":
-        target.muted = bool(m.get("value"))
-        target.send({"type": "forcemute", "value": target.muted})
+        target.forced = bool(m.get("value"))
+        target.send({"type": "forcemute", "value": target.forced})
     elif t == "volume" and target:
         try:
             target.volume = max(0, min(100, int(m.get("value"))))
@@ -200,7 +202,7 @@ async def websocket(reader, writer, headers):
     clients[c.id] = c
     try:
         while not writer.is_closing():
-            raw = await asyncio.wait_for(read_message(reader, writer), 60)
+            raw = await asyncio.wait_for(read_message(reader, writer), 150)   # фоновые вкладки шлют ping редко
             if raw is None:
                 break
             try:

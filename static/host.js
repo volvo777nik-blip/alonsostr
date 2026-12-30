@@ -4,7 +4,7 @@ let room, settings = { layout: 'grid' }, twitchOn = false;
 const status = t => $('#status').textContent = t;
 deviceUI($('#devices'), () => { if (room) { room.replaceTracks(); selfState(); } }).catch(e => status('Нет доступа к камере/микрофону: ' + e.name));
 const draw = () => { renderStage($('#stage'), room, settings, room.id);
-  document.querySelectorAll('#stage video').forEach(v => v.muted = v.parentElement.dataset.id === room.id); };
+  document.querySelectorAll('#stage audio').forEach(v => v.muted = v.parentElement.dataset.id === room.id); };
 const btn = (text, cls, fn) => { const b = el('button', cls, text); b.onclick = fn; return b; };
 const TOGGLES = [['twitch', 'Twitch-чат в OBS'], ['roomlock', 'Чат гостей выключен'], ['bg', 'Фон в OBS'], ['hostvoice', 'Мой голос через OBS-страницу']];
 function toggles() {

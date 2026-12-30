@@ -2,7 +2,7 @@ let settings = { layout: 'grid', bg: true, twitch: true }, started = false;
 function draw() {
   renderStage($('#stage'), room, settings);
   for (const p of room.roster) {
-    const v = $(`#stage [data-id="${p.id}"] video`);
+    const v = $(`#stage [data-id="${p.id}"] audio`);
     if (!v) continue;
     v.muted = p.muted || (p.role === 'host' && !settings.hostvoice);
     v.volume = p.volume / 100;

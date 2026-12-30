@@ -3,7 +3,7 @@ const status = t => $('#status').textContent = t;
 deviceUI($('#devices'), () => { if (room?.id) { room.replaceTracks(); selfState(); } })
   .catch(e => status('Нет доступа к камере или микрофону (' + e.name + '). Разреши его в браузере и обнови страницу.'));
 $('#name').value = store.get('name', '');
-const volume = () => document.querySelectorAll('#stage video').forEach(v => {
+const volume = () => document.querySelectorAll('#stage audio').forEach(v => {
   const self = v.parentElement.dataset.id === room.id; v.muted = self; v.volume = $('#vol').value / 100; });
 const toSetup = () => { $('#live').hidden = true; $('#setup').hidden = false; $('#setup section').prepend($('#devices')); };
 const draw = () => { renderStage($('#stage'), room, settings, room.id); volume(); };

@@ -226,6 +226,8 @@ function layoutStage(stage) {
   tiles.slice(1).forEach((t, i) => put(t, (W - 2 * low[0] - g) / 2 + i * (low[0] + g), y + top[1] + g, low));
 }
 const watched = new WeakSet();
+/* если браузер запретил автозвук, запускаем по первому нажатию */
+function play(player) { player.play().catch(() => addEventListener('click', () => play(player), { once: true })); }
 function renderStage(stage, room, settings, selfId) {
   const people = room.roster.filter(p => p.role !== 'obs');
   stage.dataset.n = people.length; stage.dataset.layout = settings.layout;
@@ -234,9 +236,10 @@ function renderStage(stage, room, settings, selfId) {
     let t = stage.querySelector(`[data-id="${p.id}"]`);
     if (!t) {
       t = el('div', 'tile'); t.dataset.id = p.id;
-      const v = el('video'); v.autoplay = true; v.playsInline = true;
+      const v = el('video'); v.autoplay = true; v.playsInline = true; v.muted = true;
+      const au = el('audio'); au.autoplay = true;     // звук отдельно: без картинки видеоплеер молчит
       v.onresize = () => t.classList.toggle('tall', v.videoHeight > v.videoWidth);   // телефон вертикально
-      t.append(v, el('img', 'off'), el('div', 'name'));
+      t.append(v, au, el('img', 'off'), el('div', 'name'));
       t.querySelector('.off').src = '/static/img/dog.jpg';
       stage.append(t);
     }
@@ -245,8 +248,11 @@ function renderStage(stage, room, settings, selfId) {
     t.classList.toggle('camoff', p.camoff);
     t.classList.toggle('mirror', p.mirror);
     t.querySelector('.name').textContent = (p.role === 'host' ? '👑 ' : '') + p.name + (p.muted ? ' 🔇' : '');
-    const v = t.querySelector('video'), src = p.id === selfId ? Media.stream : room.peers.get(p.id)?.stream;
-    if (src && v.srcObject !== src) { v.srcObject = src; v.play().catch(() => {}); }
+    const src = p.id === selfId ? Media.stream : room.peers.get(p.id)?.stream;
+    for (const kind of ['video', 'audio']) {
+      const player = t.querySelector(kind), track = src?.getTracks().find(x => x.kind === kind);
+      if (track && player.srcObject?.getTracks()[0] !== track) { player.srcObject = new MediaStream([track]); play(player); }
+    }
   }
   [...stage.children].forEach(t => { if (!keep.has(t)) t.remove(); });
   if (!watched.has(stage)) { watched.add(stage); new ResizeObserver(() => layoutStage(stage)).observe(stage); }

@@ -1,0 +1,30 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/static/style.css"><title>Пульт ведущего</title><body class="brand">
+<style>
+main{display:grid;gap:14px;grid-template-columns:minmax(260px,1fr) minmax(0,2.4fr) minmax(260px,1fr);padding:0 14px 20px;align-items:start}
+main>div{display:flex;flex-direction:column;gap:14px}
+.chat{height:260px}
+.person{border-top:2px solid var(--line);padding:8px 0}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+</style>
+<header><img src="/static/img/logo.png" alt="Алонсо"><span class="live">ПУЛЬТ</span><b id="status">Настрой устройства и заходи</b></header>
+<main>
+<div><section class="card"><h2>Устройства</h2><div id="devices"></div>
+  <label>Твоё имя<input type="text" id="name" maxlength="24" value="Алонсо"></label>
+  <div class="row"><button id="join" class="pink">Начать</button></div></section></div>
+<div>
+ <div class="stage" id="stage"></div>
+ <section class="card"><h2>Эфир</h2>
+  <div class="row"><button id="mic">Мой микрофон вкл</button><button id="cam">Моя камера вкл</button></div>
+  <div class="row" id="toggles"></div>
+  <div class="row"><button data-meme="salam" class="dark">Салам, Алексус</button><button data-meme="vsem" class="dark">Всем Алонсо</button><button data-meme="tea" class="dark">☕ Чай</button><button data-meme="gomel" class="dark">🦊 Гомель</button><button data-meme="dog" class="dark">🐶 Собака</button></div>
+  <div class="row"><button id="guestlink">Скопировать ссылку гостю</button><button id="obslink" class="dark">Ссылка для OBS</button><button id="chatlink" class="dark">Только чат для OBS</button></div>
+ </section>
+</div>
+<div>
+ <section class="card"><h2>Очередь</h2><div id="waiting">Пусто</div></section>
+ <section class="card"><h2>В эфире</h2><div id="guests">Никого</div></section>
+ <section class="card"><h2>Чат комнаты</h2><div class="chat" id="chat"></div><form id="form"><input type="text" id="text" maxlength="300" placeholder="Написать…"></form><div class="row"><button id="clear" class="dark">Очистить</button></div></section>
+ <section class="card"><h2>Twitch</h2><div class="chat" id="twitch"></div></section>
+</div>
+</main>
+<script src="/static/core.js"></script><script src="/static/host.js"></script>

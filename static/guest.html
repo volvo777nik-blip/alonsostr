@@ -1,0 +1,31 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/static/style.css"><title>Алонсо LIVE</title><body class="brand"><img class="deco flower" src="/static/img/flower.png" alt=""><img class="deco ribbon" src="/static/img/ribbon.png" alt="">
+<style>
+main{max-width:1200px;margin:auto;padding:0 14px 20px}
+#setup{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#photos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#photos img{width:100%;height:190px;object-fit:cover;border-radius:16px;border:3px solid var(--v)}
+#live{display:grid;gap:14px;grid-template-columns:minmax(0,3fr) minmax(260px,1fr)}
+aside{display:flex;flex-direction:column;height:70vh}
+aside .chat{flex:1}
+@media(max-width:800px){#setup,#live{grid-template-columns:1fr}}
+</style>
+<header><img src="/static/img/logo.png" alt="Алонсо"><span class="live">LIVE</span><b>Салам, Алексус!</b></header>
+<main>
+<div id="setup">
+ <section class="card"><h2>Настрой камеру и микрофон</h2><div id="devices"></div></section>
+ <section class="card">
+  <div id="photos"><img src="/static/img/roma4.jpg" alt=""><img src="/static/img/roma1.jpg" alt=""><img src="/static/img/roma2.jpg" alt=""><img src="/static/img/dog.jpg" alt=""></div>
+  <label>Твой ник<input type="text" id="name" maxlength="24" placeholder="Как тебя подписать"></label>
+  <div class="row"><button id="join" class="pink">Хочу в эфир</button></div>
+  <p id="status" class="row">Надень наушники, чтобы не было эха.</p>
+ </section>
+</div>
+<div id="live" hidden>
+ <section><div class="stage" id="stage"></div>
+  <div class="row"><button id="mic">Микрофон вкл</button><button id="cam">Камера вкл</button><button id="gear" class="dark">⚙ Настройки</button><button id="leave" class="pink">Выйти</button></div>
+  <label>Громкость собеседников<input type="range" id="vol" min="0" max="100" value="100"></label>
+  <div id="settings" class="card" hidden></div></section>
+ <aside class="card"><h2>Чат комнаты</h2><div class="chat" id="chat"></div><form id="form"><input type="text" id="text" maxlength="300" placeholder="Написать…"></form></aside>
+</div>
+</main>
+<script src="/static/core.js"></script><script src="/static/guest.js"></script>

@@ -23,7 +23,7 @@ const Media = {
     const mic = await get('audio', o.mic, { noiseSuppression: o.ns, echoCancellation: o.ec, autoGainControl: o.agc });
     const cam = await get('video', o.cam, { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } });
     this.raw = new MediaStream([mic, cam].filter(Boolean));
-    let audio = mic;
+    this.mic = mic; this.processed = null;
     this.source?.disconnect(); this.source = null;
     if (mic) {
       try {
@@ -38,12 +38,14 @@ const Media = {
         this.ctx.resume();
         this.source = this.ctx.createMediaStreamSource(new MediaStream([mic]));
         this.source.connect(this.gain);
-        audio = this.dest.stream.getAudioTracks()[0];
+        this.processed = this.dest.stream.getAudioTracks()[0];
       } catch (e) { console.error(e); }          // обработка звука недоступна: берём микрофон напрямую
     }
-    this.stream = new MediaStream([audio, cam].filter(Boolean));
+    this.stream = new MediaStream([this.audioTrack(), cam].filter(Boolean));
     this.apply();
   },
+  /* при обычных настройках отдаём микрофон как есть: так работает эхоподавление и звук не тише */
+  audioTrack() { return this.processed && (this.opts.gain !== 100 || this.opts.gate > 0) ? this.processed : this.mic; },
   apply() {
     if (!this.stream) return;
     if (this.gain) { this.gain.gain.value = this.opts.gain / 100; this.gate.port.postMessage(this.opts.gate / 1000); }
@@ -98,7 +100,11 @@ async function deviceUI(box, onChange) {
       store.set('opts', Media.opts);
       if (out) out.textContent = i.value;
       if (k === 'mirror') { video.classList.toggle('mirror', i.checked); onChange?.(); }
-      else if (i.type === 'range') Media.apply(); else await restart();
+      else if (i.type === 'range') {
+        const [old] = Media.stream.getAudioTracks(), next = Media.audioTrack();
+        if (old && next !== old) { Media.stream.removeTrack(old); Media.stream.addTrack(next); onChange?.(); }
+        Media.apply();
+      } else await restart();
     });
   });
   setInterval(() => { bar.style.width = Math.min(100, Media.level() * 500) + '%'; mark.style.left = Math.min(100, Media.opts.gate / 2) + '%'; }, 80);
@@ -182,8 +188,8 @@ class Room {
       if (s.track?.kind !== 'video') continue;
       const prm = s.getParameters();
       if (!prm.encodings?.length) continue;
-      prm.encodings[0].maxBitrate = p.toObs ? 2500000 : 800000;
-      prm.encodings[0].scaleResolutionDownBy = p.toObs ? 1 : 2;
+      prm.encodings[0].maxBitrate = p.toObs ? 2500000 : 1500000;
+      prm.encodings[0].scaleResolutionDownBy = 1;   // участникам видео не уменьшаем
       s.setParameters(prm).catch(() => {});
     }
   }

@@ -16,7 +16,7 @@ function vdoUrl(id, own) {
   const q = new URLSearchParams({ [own ? 'push' : 'view']: vdoKey + id, password: vdoKey });
   if (own) for (const [name, kind] of [['videodevice', 'video'], ['audiodevice', 'audio']]) {
     const track = Media.raw?.getTracks().find(t => t.kind === kind);
-    if (!track) q.set(name, '0'); else if (track.label) q.set(name, track.label);
+    if (!track) q.set(name, '0');              // устройство по имени не выбираем: берётся системное
   }
   return VDO + '?' + q + '&cleanoutput&transparent&autostart' + (own ? '&webcam' : '');
 }

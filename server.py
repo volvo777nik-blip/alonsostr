@@ -97,9 +97,12 @@ def broadcast_state():
                 "waiting": waiting if c.role == "host" else []})
 
 
+VKEY = __import__("secrets").token_hex(8)
+
+
 def welcome(c):
     c.ok = True
-    c.send({"type": "welcome", "id": c.id, "seq": c.seq, "role": c.role,
+    c.send({"type": "welcome", "vkey": VKEY, "id": c.id, "seq": c.seq, "role": c.role,
             "ice": ice_servers(), "channel": CHANNEL, "history": history})
 
 

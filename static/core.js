@@ -129,7 +129,7 @@ class Room {
   send(m) { if (this.ws.readyState === 1) this.ws.send(JSON.stringify(m)); }
   reset() { this.peers.forEach((p, id) => { p.pc.close(); this.on.gone?.(id); }); this.peers.clear(); }
   async recv(m) {
-    if (m.type === 'welcome') { this.id = m.id; this.seq = m.seq; this.ice = m.ice; vdoKey = m.vkey; }
+    if (m.type === 'welcome') { this.id = m.id; this.seq = m.seq; this.ice = m.ice; }
     if (m.type === 'bye') { this.dead = true; this.reset(); }
     if (m.type === 'signal') return this.signal(m.from, m.data);
     if (m.type === 'state') { this.roster = m.peers; this.sync(); }

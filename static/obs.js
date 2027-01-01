@@ -8,6 +8,17 @@ function draw() {
     v.volume = p.volume / 100;
   }
 }
+/* адрес /obs?stats#КЛЮЧ показывает на плитках качество и путь связи */
+if (new URLSearchParams(location.search).has('stats')) setInterval(async () => {
+  for (const [id, p] of room.peers) {
+    const name = $(`#stage [data-id="${id}"] .name`); if (!name) continue;
+    const all = await p.pc.getStats(); let v, pair;
+    all.forEach(r => { if (r.type === 'inbound-rtp' && r.kind === 'video') v = r; if (r.type === 'transport') pair = all.get(r.selectedCandidatePairId); });
+    const relay = pair && [pair.localCandidateId, pair.remoteCandidateId].some(c => all.get(c)?.candidateType === 'relay');
+    const kbps = v ? Math.round((v.bytesReceived - (p.bytes || v.bytesReceived)) * 8 / 2000) : 0; p.bytes = v?.bytesReceived;
+    name.textContent = `${v?.frameWidth || 0}×${v?.frameHeight || 0} · ${v?.framesPerSecond || 0} к/с · ${kbps} кбит/с · ${relay ? 'через TURN' : 'напрямую'}`;
+  }
+}, 2000);
 const room = new Room('obs', { key: location.hash.slice(1) }, {
   welcome: m => { $('#room').replaceChildren(); m.history.slice(-8).forEach(h => roomLine($('#room'), h));
     if (!started) { started = true; twitchChat(m.channel, $('#twitch')); } },

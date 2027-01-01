@@ -188,8 +188,9 @@ class Room {
       if (s.track?.kind !== 'video') continue;
       const prm = s.getParameters();
       if (!prm.encodings?.length) continue;
-      prm.encodings[0].maxBitrate = p.toObs ? 2500000 : 1500000;
-      prm.encodings[0].scaleResolutionDownBy = 1;   // участникам видео не уменьшаем
+      prm.encodings[0].maxBitrate = p.toObs ? 4500000 : 1200000;
+      prm.encodings[0].scaleResolutionDownBy = 1;
+    if (p.toObs) prm.degradationPreference = 'maintain-resolution';   // при слабой сети падают кадры, а не чёткость
       s.setParameters(prm).catch(() => {});
     }
   }

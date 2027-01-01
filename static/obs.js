@@ -19,6 +19,8 @@ if (new URLSearchParams(location.search).has('stats')) setInterval(async () => {
     name.textContent = `${v?.frameWidth || 0}×${v?.frameHeight || 0} · ${v?.framesPerSecond || 0} к/с · ${kbps} кбит/с · ${relay ? 'через TURN' : 'напрямую'}`;
   }
 }, 2000);
+/* запас по задержке в OBS: успевают дойти потерянные пакеты */
+setInterval(() => room.peers.forEach(p => p.pc.getReceivers().forEach(r => { if ('jitterBufferTarget' in r) r.jitterBufferTarget = 800; })), 2000);
 const room = new Room('obs', { key: location.hash.slice(1) }, {
   welcome: m => { $('#room').replaceChildren(); m.history.slice(-8).forEach(h => roomLine($('#room'), h));
     if (!started) { started = true; twitchChat(m.channel, $('#twitch')); } },

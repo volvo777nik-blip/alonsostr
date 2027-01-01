@@ -190,7 +190,7 @@ class Room {
       if (!prm.encodings?.length) continue;
       prm.encodings[0].maxBitrate = p.toObs ? 4500000 : 1200000;
       prm.encodings[0].scaleResolutionDownBy = 1;
-    if (p.toObs) prm.degradationPreference = 'maintain-resolution';   // при слабой сети падают кадры, а не чёткость
+    prm.degradationPreference = 'balanced';   // для лиц: при слабой сети немного падают и кадры, и разрешение, без квадратов
       s.setParameters(prm).catch(() => {});
     }
   }
